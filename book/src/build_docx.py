@@ -93,7 +93,7 @@ def left_items(n, items):
             tag, ko, mean, en, enko, words, ap = it
             if k: item_gap(cell, "CFCADD")
             para(cell, f" {tag} {n}-{k+1} ", 8, True, "FFFFFF", before=8, fill="7A5EA8")
-            para(cell, ko, 14.5, True, before=4, after=2)
+            para(cell, ko, 12 if len(ko) > 34 else 14.5, True, before=4, after=2)
             para(cell, mean, 9.5, False, "555A6B", after=2)
             pill(cell, "따라쓰기", "위 문장을 또박또박 써 봐요.", NAVY)
             write_line(cell, "8A8798"); write_line(cell, "8A8798")
@@ -107,7 +107,7 @@ def right_items(n, items):
             tag, ko, mean, en, enko, words, ap = it
             if k: item_gap(cell, "E6C9BD")
             para(cell, f" English {n}-{k+1} ", 8, True, "FFFFFF", before=8, fill="E0795B")
-            para(cell, en, 13.5, True, before=4, after=2)
+            para(cell, en, 11.5 if len(en) > 60 else 13.5, True, before=4, after=2)
             para(cell, enko, 9.5, False, "555A6B", after=2)
             para(cell, " " + words + " ", 8.5, False, "7A5EA8", after=2, fill="F3EFFA")
             pill(cell, "따라쓰기", "영어 문장을 그대로 써 봐요.", NAVY)
@@ -137,7 +137,7 @@ def how_right(cell):
     for s in ("I like ______ because ______.", "I will ______ today.", "When I ______, I feel ______.", "I learned that ______.", "My friend and I ______ together."):
         para(cell, s, 12, before=4, after=8, fill="FFE9DF")
     para(cell, "위 틀에 내 이야기를 넣으면 한 문장이 완성돼요. 단어는 각 문장 아래 단어 칸을 참고하세요.", 10.5, before=6)
-    para(cell, "안내: 우리말 문장 중 '채근담 뜻풀이'는 채근담의 가르침과 비슷한 뜻을 쉬운 말로 풀어 쓴 것이고, 영어 표현 중 일부는 뜻이 비슷한 영어 속담이에요. 글자 그대로의 번역과는 조금 다를 수 있어요.", 8.5, False, GRAY, before=16)
+    para(cell, "안내: '채근담'은 400여 년 전 중국의 홍자성(홍응명)이 쓴 책이에요. 16~30일의 첫 문장은 그 책의 진짜 문장을 쉬운 우리말로 옮긴 것이고, 영어는 3~4학년이 읽기 쉽게 풀어 쓴 것이라 글자 그대로의 번역과는 조금 다를 수 있어요. 속담의 영어는 뜻이 비슷한 영어 표현이에요.", 8.5, False, GRAY, before=16)
 
 def how_spread():
     # simple: two-cell table without title bars
@@ -160,7 +160,7 @@ def idx(part):
     return f
 days = list(enumerate(DAYS, 1))
 doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE); doc.paragraphs[-1].paragraph_format.line_spacing = Pt(1)
-spread("차례 1", "1~15일 · 속담", "차례 2", "16~30일 · 채근담 뜻풀이와 영어 속담", idx(days[:15]), idx(days[15:]), first=True)
+spread("차례 1", "1~15일 · 속담", "차례 2", "16~30일 · 채근담과 영어 속담", idx(days[:15]), idx(days[15:]), first=True)
 
 # --- 30일 ---
 for n, d in days:

@@ -24,6 +24,8 @@ body { font-family: 'NanumSquareRound','Noto Sans CJK KR',sans-serif; color:#2b2
 .R .tag { background:#e0795b }
 .big { font-weight:800; font-size:14.5pt; line-height:1.35; margin-bottom:1.5mm }
 .R .big { font-size:13.5pt; line-height:1.3 }
+.big.sm { font-size:12pt; line-height:1.35 }
+.R .big.sm { font-size:11.5pt }
 .mean { font-size:9.5pt; color:#555a6b; line-height:1.4; margin-bottom:2.5mm }
 .words { font-size:8.5pt; color:#7a5ea8; background:#f3effa; border-radius:2mm; padding:1.2mm 2.5mm; margin-bottom:2.5mm }
 .pill { display:inline-block; font-size:8pt; font-weight:700; color:#fff; border-radius:3mm; padding:0.5mm 3mm; margin:1mm 0 0 }
@@ -56,14 +58,14 @@ def lines(n): return "".join('<div class="line"></div>' for _ in range(n))
 def left_item(i, it):
     tag, ko, mean, en, enko, words, ap = it
     return f'''<div class="item"><span class="tag">{h(tag)} {i}</span>
-<div class="big">{h(ko)}</div><div class="mean">{h(mean)}</div>
+<div class="big{' sm' if len(ko)>34 else ''}">{h(ko)}</div><div class="mean">{h(mean)}</div>
 <div><span class="pill p1">따라쓰기</span> <span class="q">위 문장을 또박또박 써 봐요.</span></div>{lines(2)}
 <div style="margin-top:2.5mm"><span class="pill p2">적용하기</span> <span class="q">{h(ap)}</span></div>{lines(3)}</div>'''
 
 def right_item(i, it):
     tag, ko, mean, en, enko, words, ap = it
     return f'''<div class="item"><span class="tag">English {i}</span>
-<div class="big">{h(en)}</div><div class="mean">{h(enko)}</div>
+<div class="big{' sm' if len(en)>60 else ''}">{h(en)}</div><div class="mean">{h(enko)}</div>
 <div class="words">{h(words)}</div>
 <div><span class="pill p1">따라쓰기</span> <span class="q">영어 문장을 그대로 써 봐요.</span></div>{lines(2)}
 <div style="margin-top:2.5mm"><span class="pill p2">적용하기</span> <span class="q">왼쪽에 쓴 내 이야기를 영어로 써 봐요.</span></div>{lines(2)}</div>'''
@@ -90,7 +92,7 @@ def how():
     right = '''<div class="pg R how"><h2>영어 문장 만들기 도우미</h2>
 <div class="box starter">I like ______ because ______.<br>I will ______ today.<br>When I ______, I feel ______.<br>I learned that ______.<br>My friend and I ______ together.</div>
 <p>위 틀에 내 이야기를 넣으면 한 문장이 완성돼요. 단어는 각 문장 아래 단어 칸을 참고하세요.</p>
-<p style="font-size:8.5pt;color:#8a8798;margin-top:8mm">안내: 우리말 문장 중 '채근담 뜻풀이'는 채근담의 가르침과 비슷한 뜻을 쉬운 말로 풀어 쓴 것이고, 영어 표현 중 일부는 뜻이 비슷한 영어 속담이에요. 글자 그대로의 번역과는 조금 다를 수 있어요.</p>
+<p style="font-size:8.5pt;color:#8a8798;margin-top:8mm">안내: '채근담'은 400여 년 전 중국의 홍자성(홍응명)이 쓴 책이에요. 16~30일의 첫 문장은 그 책의 진짜 문장을 쉬운 우리말로 옮긴 것이고, 영어는 3~4학년이 읽기 쉽게 풀어 쓴 것이라 글자 그대로의 번역과는 조금 다를 수 있어요. 속담의 영어는 뜻이 비슷한 영어 표현이에요.</p>
 <div class="foot">MIRACLE</div></div>'''
     return f'<div class="spread">{left}{right}</div>'
 
@@ -104,7 +106,7 @@ def index():
         return out + '</table>'
     days = list(enumerate(DAYS, 1))
     return (f'<div class="spread"><div class="pg L"><div class="top"><span class="day">차례 1</span><span class="sub">1~15일 · 속담</span></div>{tbl(days[:15])}<div class="foot">MIRACLE</div></div>'
-            f'<div class="pg R"><div class="top"><span class="day">차례 2</span><span class="sub">16~30일 · 채근담 뜻풀이와 영어 속담</span></div>{tbl(days[15:])}<div class="foot">MIRACLE</div></div></div>')
+            f'<div class="pg R"><div class="top"><span class="day">차례 2</span><span class="sub">16~30일 · 채근담과 영어 속담</span></div>{tbl(days[15:])}<div class="foot">MIRACLE</div></div></div>')
 
 def final():
     favs = "".join(f'<div class="fav"><b>마음에 남은 문장 {k}</b>{lines(4)}</div>' for k in (1,2,3))
