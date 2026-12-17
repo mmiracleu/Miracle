@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미라클 대기실</title>
+<style>
+  :root {
+    --blue: #AED6F1; --blue-deep: #5DADE2; --ink: #2C3E50; --paper: #FBFCFD;
+    --accent: #F7B733; --green: #2ECC71; --line: #D6E6F2;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, var(--blue) 0%, #EAF4FB 40%, var(--paper) 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+    color: var(--ink); -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .top {
+    display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+    background: #fff; border-bottom: 2px solid var(--line);
+  }
+  .top h1 { font-size: 18px; margin: 0; flex: 1; }
+  .clock { font-size: 18px; font-weight: 700; color: #5c6b7a; }
+  .homebtn {
+    padding: 10px 16px; border-radius: 12px; border: 2px solid var(--blue-deep);
+    background: #fff; font-weight: 700; min-height: 44px;
+  }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* 시작 화면 */
+  .home { padding: 24px 16px; max-width: 900px; margin: 0 auto; width: 100%; overflow-y: auto; }
+  .home h2 { text-align: center; font-size: 26px; margin: 8px 0 20px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card {
+    background: #fff; border: 3px solid var(--blue); border-radius: 24px; padding: 22px 14px;
+    text-align: center; box-shadow: 0 10px 30px rgba(93,173,226,.2); min-height: 190px;
+  }
+  .card:active { transform: scale(.98); border-color: var(--blue-deep); }
+  .card .emoji { font-size: 44px; }
+  .card .min { font-size: 24px; font-weight: 800; margin-top: 6px; }
+  .card .name { font-size: 17px; font-weight: 700; margin-top: 4px; color: #3b6f94; }
+  .card .desc { font-size: 14px; margin-top: 8px; color: #6b7c8a; line-height: 1.45; }
+  .rules {
+    margin: 22px auto 0; background: #FFF6E0; border-radius: 18px; padding: 14px 18px;
+    font-size: 16px; line-height: 1.8; max-width: 640px;
+  }
+  .rules b { color: #B8860B; }
+
+  /* 코스 화면 */
+  .course { flex: 1; min-height: 0; display: none; grid-template-columns: 320px 1fr; }
+  .course.show { display: grid; }
+  .side { padding: 14px; overflow-y: auto; background: rgba(255,255,255,.7); border-right: 2px solid var(--line); }
+  .timer {
+    text-align: center; background: #fff; border-radius: 20px; padding: 12px; border: 2px solid var(--line);
+  }
+  .timer .label { font-size: 13px; color: #7f8c9a; font-weight: 700; }
+  .timer .time { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .timer.low .time { color: #E74C3C; }
+  .bar { height: 10px; border-radius: 6px; background: #E8F1F8; margin-top: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--blue-deep); transition: width 1s linear; }
+  .steps { list-style: none; margin: 14px 0 0; padding: 0; }
+  .steps li {
+    display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 2px solid var(--line);
+    border-radius: 16px; padding: 12px; margin-bottom: 10px; font-size: 16px; line-height: 1.45; min-height: 64px;
+  }
+  .steps li .n {
+    flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li.cur { border-color: var(--accent); background: #FFFAEB; }
+  .steps li.done { opacity: .55; }
+  .steps li.done .n { background: var(--green); color: #fff; }
+  .steps li .t { flex: 1; }
+  .steps li button {
+    margin-top: 8px; padding: 8px 14px; border-radius: 12px; border: 0; background: var(--accent);
+    font-weight: 800; min-height: 40px;
+  }
+  .finish {
+    width: 100%; padding: 16px; border-radius: 16px; border: 0; background: var(--green); color: #fff;
+    font-size: 20px; font-weight: 800; min-height: 56px; margin-top: 4px;
+  }
+  .frame { min-height: 0; background: #fff; }
+  .frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* 완료 화면 */
+  .done-screen {
+    display: none; flex: 1; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 24px;
+  }
+  .done-screen.show { display: flex; }
+  .done-screen .big { font-size: 72px; }
+  .done-screen h2 { font-size: 30px; margin: 8px 0; }
+  .done-screen p { font-size: 18px; line-height: 1.6; max-width: 520px; }
+  .done-screen button {
+    margin-top: 16px; padding: 16px 28px; border-radius: 16px; border: 0; background: var(--blue-deep); color: #fff;
+    font-size: 20px; font-weight: 800; min-height: 56px;
+  }
+
+  @media (max-width: 860px) {
+    .cards { grid-template-columns: 1fr; }
+    .card { min-height: 0; display: grid; grid-template-columns: 64px 1fr; text-align: left; gap: 4px 12px; align-items: center; }
+    .card .emoji { grid-row: span 3; font-size: 40px; text-align: center; }
+    .course.show { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .side { border-right: 0; border-bottom: 2px solid var(--line); max-height: 40vh; }
+    .timer .time { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>🌟 미라클 대기실</h1>
+  <div class="clock" id="clock"></div>
+  <button class="homebtn" id="homeBtn" style="display:none" onclick="goHome(true)">↩ 처음으로</button>
+</div>
+
+<main>
+  <section class="home" id="home">
+    <h2>수업 시작까지 몇 분 남았어요?</h2>
+    <div class="cards">
+      <button class="card" onclick="startCourse('quick')">
+        <div class="emoji">⚡</div>
+        <div class="min">5~10분</div>
+        <div class="name">빠른 코스</div>
+        <div class="desc">질문 1개 듣고<br>따라 말하고 녹음 제출</div>
+      </button>
+      <button class="card" onclick="startCourse('basic')">
+        <div class="emoji">🕐</div>
+        <div class="min">20~30분</div>
+        <div class="name">기본 코스</div>
+        <div class="desc">질문 녹음 + 피드백 읽기<br>+ 조용히 책 읽기</div>
+      </button>
+      <button class="card" onclick="startCourse('hw')">
+        <div class="emoji">📚</div>
+        <div class="min">숙제하는 친구 (1시간)</div>
+        <div class="name">숙제 코스</div>
+        <div class="desc">질문 + 책읽기 녹음<br>밀린 질문 채우기</div>
+      </button>
+    </div>
+    <div class="rules">
+      <b>대기실 약속</b><br>
+      1. 작은 목소리로 말해요. 옆 친구 녹음을 방해하지 않아요.<br>
+      2. 녹음은 <b>"이 녹음 제출하기"</b>까지 눌러야 끝이에요.<br>
+      3. 코스를 마치면 조용히 책을 읽어요.
+    </div>
+  </section>
+
+  <section class="course" id="course">
+    <aside class="side">
+      <div class="timer" id="timer">
+        <div class="label" id="timerLabel">남은 시간</div>
+        <div class="time" id="timeText">00:00</div>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <button class="finish" onclick="finishCourse()">✅ 다 했어요!</button>
+    </aside>
+    <div class="frame"><iframe id="appFrame" title="녹음 앱" allow="microphone; autoplay"></iframe></div>
+  </section>
+
+  <section class="done-screen" id="doneScreen">
+    <div class="big">🎉</div>
+    <h2>수고했어요!</h2>
+    <p id="doneMsg"></p>
+    <button onclick="goHome(false)">다음 친구를 위해 처음으로</button>
+  </section>
+</main>
+
+<script>
+// 녹음 앱 주소. 이 화면은 그 앱을 감싸서 코스 안내 · 타이머 · 초기화만 해준다.
+const APP_URL = 'https://mmiracleu.github.io/qotd-record/';
+
+const COURSES = {
+  quick: {
+    title: '⚡ 빠른 코스', minutes: 8,
+    steps: [
+      '이름을 쓰고 <b>🎤 오늘의 질문</b> 탭을 눌러요.',
+      '질문 소리를 듣고 <b>소리 내어 따라</b> 말해요.',
+      '<b>🎙️ 녹음</b>하고 꼭 <b>"이 녹음 제출하기"</b>를 눌러요. 목표는 1분!'
+    ],
+    done: '제출 완료 표시가 보였나요? 그러면 끝! 남은 시간엔 조용히 책을 읽거나 수업 준비를 해요.'
+  },
+  basic: {
+    title: '🕐 기본 코스', minutes: 25,
+    steps: [
+      '이름을 쓰고 <b>🎤 오늘의 질문</b> 탭을 눌러요.',
+      '질문 소리를 듣고 따라 말하기를 <b>2번</b> 해요.',
+      '<b>🎙️ 녹음</b>하고 꼭 <b>"이 녹음 제출하기"</b>를 눌러요. 목표는 1분!',
+      '<b>💬 내 녹음 피드백</b>을 읽고 "이렇게 말하면 더 좋아요" 문장을 <b>3번</b> 소리 내어 읽어요.',
+      '남은 시간에는 조용히 책을 읽어요.'
+    ],
+    done: '피드백 문장을 3번 읽었나요? 남은 시간엔 조용히 책을 읽어요.'
+  },
+  hw: {
+    title: '📚 숙제 코스', minutes: 55,
+    steps: [
+      '이름을 쓰고 <b>🎤 오늘의 질문</b> 녹음을 제출해요.',
+      '<b>📖 책읽기</b> 탭에서 책을 소리 내어 읽고 녹음을 제출해요.',
+      '<b>지난 질문</b>에서 안 한 질문을 골라 하나 더 제출해요.',
+      '<b>💬 내 녹음 피드백</b>을 읽고 고칠 문장을 소리 내어 읽어요.'
+    ],
+    done: '오늘 숙제를 모두 제출했나요? 안 한 것이 남았다면 "처음으로"를 누르지 말고 계속해요.'
+  }
+};
+
+let course = null, endAt = 0, total = 0, tick = null, stepIdx = 0, chimed = false, audioCtx = null;
+const $ = (id) => document.getElementById(id);
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function updateClock() { const d = new Date(); $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+setInterval(updateClock, 10000); updateClock();
+
+function chime() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880, 660].forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * 0.35;
+      g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.start(t); o.stop(t + 0.32);
+    });
+  } catch (_) {}
+}
+
+function show(which) {
+  $('home').style.display = which === 'home' ? '' : 'none';
+  $('course').classList.toggle('show', which === 'course');
+  $('doneScreen').classList.toggle('show', which === 'done');
+  $('homeBtn').style.display = which === 'home' ? 'none' : '';
+}
+
+function renderSteps() {
+  const ol = $('steps'); ol.textContent = '';
+  course.steps.forEach((html, i) => {
+    const li = document.createElement('li');
+    li.className = i < stepIdx ? 'done' : (i === stepIdx ? 'cur' : '');
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = i < stepIdx ? '✓' : String(i + 1);
+    const t = document.createElement('div'); t.className = 't'; t.innerHTML = html;   // 고정 문구만 쓴다(사용자 입력 아님)
+    if (i === stepIdx && i < course.steps.length - 1) {
+      const b = document.createElement('button'); b.textContent = '했어요 →';
+      b.onclick = () => { stepIdx++; renderSteps(); };
+      t.appendChild(document.createElement('br')); t.appendChild(b);
+    }
+    li.appendChild(n); li.appendChild(t); ol.appendChild(li);
+  });
+}
+
+function renderTimer() {
+  const left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+  $('timeText').textContent = pad(Math.floor(left / 60)) + ':' + pad(left % 60);
+  $('barFill').style.width = (total ? (left / total) * 100 : 0) + '%';
+  $('timer').classList.toggle('low', left <= 60);
+  if (left === 0) {
+    $('timerLabel').textContent = '시간이 끝났어요! 제출했는지 확인해요';
+    if (!chimed) { chimed = true; chime(); }
+  }
+}
+
+function startCourse(key) {
+  course = COURSES[key]; stepIdx = 0; chimed = false;
+  total = course.minutes * 60; endAt = Date.now() + total * 1000;
+  $('timerLabel').textContent = course.title + ' · 남은 시간';
+  $('appFrame').src = APP_URL + '?r=' + Date.now();   // 이전 친구의 이름·상태가 남지 않게 매번 새로 연다
+  renderSteps(); renderTimer(); show('course');
+  clearInterval(tick); tick = setInterval(renderTimer, 1000);
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch (_) {}   // 끝 알림음 허용(터치 직후에만 가능)
+}
+
+function finishCourse() {
+  clearInterval(tick);
+  $('doneMsg').textContent = course.done;
+  $('appFrame').src = 'about:blank';
+  show('done');
+}
+
+function goHome(askFirst) {
+  if (askFirst && course && $('course').classList.contains('show') &&
+      !confirm('처음으로 돌아갈까요? 녹음을 제출하지 않았다면 사라져요.')) return;
+  clearInterval(tick); course = null;
+  $('appFrame').src = 'about:blank';
+  show('home');
+}
+show('home');
+</script>
+</body>
+</html>
